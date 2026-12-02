@@ -13,16 +13,31 @@ const EMAIL = 'mataandrewczar@gmail.com';
 const GITHUB = 'https://github.com/Andinoone';
 const LINKEDIN = 'https://www.linkedin.com/in/andrew-czar-mata-395468407/';
 
-const ROLES = ['Full-Stack Developer', 'UI/UX Enthusiast', 'Arduino Tinkerer'];
+/* Optional: put your CV (PDF) in the public/ folder and set it here, e.g. '/Andrew-Mata-CV.pdf'.
+   A "Download CV" button appears in the hero as soon as this is not empty. */
+const RESUME_URL = '';
+
+/* the typed line reads: "I build ..." */
+const ROLES = ['booking systems', 'admin dashboards', 'business websites', 'IoT monitoring'];
+
+/* quick proof points under the hero buttons */
+const TRUST = [
+  { icon: 'award', value: 'Cum Laude', label: 'BSIT graduate' },
+  { icon: 'layers', value: '4+', label: 'projects built' },
+  { icon: 'clock', value: '24h', label: 'reply time' },
+];
 
 const NAV = [
   { id: 'hero', label: 'Home' },
-  { id: 'about', label: 'About' },
   { id: 'services', label: 'Services' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'projects', label: 'Projects' },
+  { id: 'projects', label: 'Work' },
+  { id: 'process', label: 'Process' },
+  { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },
 ];
+
+/* sections that are not in the menu highlight their neighbour instead */
+const ACTIVE_MAP = { testimonials: 'projects', skills: 'about', faq: 'contact' };
 
 const STATS = [
   { target: 4, suffix: '+', label: 'Projects Built' },
@@ -32,22 +47,36 @@ const STATS = [
 
 const SERVICES = [
   {
+    icon: 'calendar',
+    title: 'Booking & Management Systems',
+    text: 'Online reservations, live availability and admin dashboards for hotels, clubs, rentals, dorms and other businesses.',
+    features: ['Online reservations', 'Live availability', 'Admin & multi-role dashboards', 'Booking lookup & cancellation'],
+    bestFor: 'Hotels, clubs, rentals, dorms',
+    interest: 'Booking / management system',
+  },
+  {
     icon: 'globe',
     title: 'Web Development',
     text: 'Full-stack web applications using React, Next.js, Node.js, and modern frameworks. Responsive, fast, and user-friendly.',
     features: ['Custom web applications', 'E-commerce platforms', 'Admin dashboards', 'API integration'],
+    bestFor: 'Businesses and startups',
+    interest: 'Web application',
   },
   {
     icon: 'layout',
     title: 'UI/UX Design',
     text: 'Clean, modern interfaces that prioritize user experience. From wireframes to polished designs.',
     features: ['Responsive design', 'Prototyping', 'Design systems', 'User research'],
+    bestFor: 'New products and redesigns',
+    interest: 'UI/UX design',
   },
   {
     icon: 'cpu',
     title: 'IoT Solutions',
     text: 'Hardware projects with Arduino and ESP32. Sensor integration, automation, and real-time monitoring.',
     features: ['Sensor systems', 'Home automation', 'Data logging', 'Remote monitoring'],
+    bestFor: 'Monitoring and automation',
+    interest: 'IoT / Arduino project',
   },
 ];
 
@@ -94,6 +123,54 @@ const PROJECTS = [
     tech: ['Arduino', 'ESP32', 'C++', 'Sensors'],
   },
 ];
+
+const PROCESS = [
+  { icon: 'search', title: 'Discover', text: 'We talk through your goals, your users and your deadline, so the scope is clear before anything is built.' },
+  { icon: 'pen', title: 'Design', text: 'I plan the structure and design a clean, responsive interface for you to review and approve.' },
+  { icon: 'code', title: 'Build', text: 'I develop the app with a modern stack and share progress along the way, so there are no surprises.' },
+  { icon: 'rocket', title: 'Launch & support', text: 'I deploy it, test on real devices, and stay available for fixes and updates after launch.' },
+];
+
+const FAQ = [
+  {
+    q: 'What kind of projects do you take on?',
+    a: 'Web apps and business websites, especially booking systems, admin dashboards and management platforms, plus Arduino / ESP32 IoT projects such as sensor monitoring and automation.',
+  },
+  {
+    q: 'How do we get started?',
+    a: "Send me a short description of what you need using the form below. I reply within 24 hours to clarify the scope, then share a clear plan and estimate before any work begins.",
+  },
+  {
+    q: 'How is pricing handled?',
+    a: 'Every project is different, so I quote per project after a short conversation about your goals, features and timeline.',
+  },
+  {
+    q: 'Will it work well on phones?',
+    a: 'Yes. Everything I build is responsive and checked on both mobile and desktop.',
+  },
+  {
+    q: 'Do you offer support after launch?',
+    a: "Yes. I can help with fixes and updates after launch, and we'll agree on the support you need up front.",
+  },
+  {
+    q: 'Which technologies do you use?',
+    a: 'React, Next.js, Angular, Node.js, Express, NestJS, Firebase, MySQL, Tailwind CSS and Docker for the web, and Arduino / ESP32 for hardware. I choose what fits your project best.',
+  },
+];
+
+/* Add real client feedback here and a Testimonials section appears automatically.
+   Example: { quote: 'Andrew delivered on time and the system works great.', name: 'Client Name', role: 'Owner, Business' } */
+const TESTIMONIALS = [];
+
+const INTERESTS = [
+  'Web application',
+  'Booking / management system',
+  'Business website',
+  'UI/UX design',
+  'IoT / Arduino project',
+  'Something else',
+];
+const TIMELINES = ['As soon as possible', 'Within 1–2 months', '3+ months', 'Not sure yet'];
 
 /* ══════════════════════════════════════════
    ICONS (inline SVG, no emoji, no extra dependency)
@@ -164,6 +241,59 @@ const ICONS = {
     </>
   ),
   send: <path d="m22 2-7 20-4-9-9-4 20-7zM22 2 11 13" />,
+  calendar: (
+    <>
+      <rect x="3" y="4" width="18" height="18" rx="2" />
+      <path d="M16 2v4M8 2v4M3 10h18" />
+    </>
+  ),
+  layers: (
+    <>
+      <path d="m12 2 10 5-10 5L2 7z" />
+      <path d="m2 17 10 5 10-5" />
+      <path d="m2 12 10 5 10-5" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.3-4.3" />
+    </>
+  ),
+  pen: (
+    <>
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+    </>
+  ),
+  code: (
+    <>
+      <path d="m16 18 6-6-6-6" />
+      <path d="m8 6-6 6 6 6" />
+    </>
+  ),
+  rocket: (
+    <>
+      <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+      <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+      <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
+      <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+    </>
+  ),
+  copy: (
+    <>
+      <rect x="9" y="9" width="13" height="13" rx="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </>
+  ),
+  'chevron-down': <path d="m6 9 6 6 6-6" />,
+  download: (
+    <>
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <path d="m7 10 5 5 5-5" />
+      <path d="M12 15V3" />
+    </>
+  ),
 };
 
 function Icon({ name, size = 20 }) {
@@ -290,14 +420,14 @@ function Particles() {
     };
     resize();
 
-    const count = W < 700 ? 26 : 48;
+    const count = W < 700 ? 38 : 70;
     const dots = Array.from({ length: count }, () => ({
       x: Math.random() * W,
       y: Math.random() * H,
-      r: Math.random() * 1.4 + 0.4,
+      r: Math.random() * 1.6 + 0.8,
       vx: (Math.random() - 0.5) * 0.25,
       vy: (Math.random() - 0.5) * 0.25,
-      a: Math.random() * 0.35 + 0.08,
+      a: Math.random() * 0.45 + 0.4,
     }));
 
     const draw = () => {
@@ -329,12 +459,12 @@ function Particles() {
       for (let i = 0; i < dots.length; i++) {
         for (let j = i + 1; j < dots.length; j++) {
           const dist = Math.hypot(dots[i].x - dots[j].x, dots[i].y - dots[j].y);
-          if (dist < 130) {
+          if (dist < 150) {
             ctx.beginPath();
             ctx.moveTo(dots[i].x, dots[i].y);
             ctx.lineTo(dots[j].x, dots[j].y);
-            ctx.strokeStyle = `rgba(99,130,246,${0.09 * (1 - dist / 130)})`;
-            ctx.lineWidth = 0.6;
+            ctx.strokeStyle = `rgba(110,145,255,${0.3 * (1 - dist / 150)})`;
+            ctx.lineWidth = 0.9;
             ctx.stroke();
           }
         }
@@ -521,15 +651,49 @@ function ProjectCard({ n, kind, title, href, description, features, tech, images
   );
 }
 
-/* Contact form — opens the visitor's email app with the message filled in */
-function ContactForm() {
-  const [form, setForm] = useState({ name: '', email: '', message: '' });
+/* "Copy email" helper */
+function CopyEmail() {
+  const [done, setDone] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setDone(true);
+      setTimeout(() => setDone(false), 2000);
+    } catch {
+      window.location.href = `mailto:${EMAIL}`;
+    }
+  };
+  return (
+    <button type="button" className="copy-btn" onClick={copy}>
+      <Icon name={done ? 'check' : 'copy'} size={16} />
+      {done ? 'Email copied' : 'Copy email address'}
+    </button>
+  );
+}
+
+/* Quote form — opens the visitor's email app with everything filled in */
+function ContactForm({ interest }) {
+  const [form, setForm] = useState({ name: '', email: '', type: '', timeline: '', message: '' });
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  /* "Request a quote" on a service card pre-selects its project type */
+  useEffect(() => {
+    if (interest) setForm((f) => ({ ...f, type: interest }));
+  }, [interest]);
 
   const onSubmit = (e) => {
     e.preventDefault();
-    const subject = `Project inquiry from ${form.name}`;
-    const body = `${form.message}\n\n— ${form.name} (${form.email})`;
+    const subject = `${form.type || 'Project'} inquiry from ${form.name}`;
+    const body = [
+      form.message,
+      '',
+      form.type ? `Project type: ${form.type}` : null,
+      form.timeline ? `Timeline: ${form.timeline}` : null,
+      '',
+      `— ${form.name} (${form.email})`,
+    ]
+      .filter((l) => l !== null)
+      .join('\n');
     window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
@@ -545,14 +709,30 @@ function ContactForm() {
           <input type="email" required value={form.email} onChange={set('email')} autoComplete="email" placeholder="you@company.com" />
         </label>
       </div>
+      <div className="form-row">
+        <label className="field">
+          <span>Project type</span>
+          <select value={form.type} onChange={set('type')}>
+            <option value="">Select…</option>
+            {INTERESTS.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          <span>Timeline</span>
+          <select value={form.timeline} onChange={set('timeline')}>
+            <option value="">Select…</option>
+            {TIMELINES.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </label>
+      </div>
       <label className="field">
         <span>Project details</span>
-        <textarea required rows={5} value={form.message} onChange={set('message')} placeholder="Tell me about your project, timeline and goals…" />
+        <textarea required rows={5} value={form.message} onChange={set('message')} placeholder="What do you need built? Who is it for, and what should it do?" />
       </label>
       <button type="submit" className="btn-primary">
-        Send message <Icon name="send" size={16} />
+        Request a quote <Icon name="send" size={16} />
       </button>
-      <p className="form-note">This opens your email app with the message ready to send.</p>
+      <p className="form-note">This opens your email app with the message ready to send. I reply within 24 hours.</p>
     </form>
   );
 }
@@ -564,6 +744,9 @@ class Boundary extends Component {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError?.();
   }
   render() {
     return this.state.failed ? this.props.fallback : this.props.children;
@@ -583,30 +766,24 @@ function supports3D() {
   }
 }
 
-function HeroVisual() {
-  const [can3D] = useState(supports3D);
-
-  const photo = (
-    <div className="image-ring">
-      <img src="/abitch.jpg" alt="Andrew Mata" />
-    </div>
-  );
-
+function HeroVisual({ use3D, ready }) {
   return (
     <div className="hero-stage">
       <div className="stage-glow" aria-hidden="true" />
 
-      {can3D ? (
-        <Boundary fallback={photo}>
-          <Suspense fallback={<div className="stage-loading">Loading 3D…</div>}>
-            <Robot3D />
-          </Suspense>
-        </Boundary>
+      {use3D ? (
+        <>
+          {/* empty spot the robot sits on; it jumps out of here when you scroll */}
+          <div className="robot-anchor" data-robot-anchor aria-hidden="true" />
+          {!ready && <div className="stage-loading">Loading 3D…</div>}
+        </>
       ) : (
-        photo
+        <div className="image-ring">
+          <img src="/abitch.jpg" alt="Andrew Mata" />
+        </div>
       )}
 
-      {can3D ? (
+      {use3D ? (
         <div className="profile-chip">
           <img src="/abitch.jpg" alt="" />
           <div>
@@ -620,7 +797,7 @@ function HeroVisual() {
         </div>
       )}
 
-      {can3D && <p className="stage-hint">Move your cursor · click the bot to say hi</p>}
+      {use3D && ready && <p className="stage-hint">Click the bot · scroll and it follows you</p>}
     </div>
   );
 }
@@ -633,6 +810,11 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [showTop, setShowTop] = useState(false);
+  const [interest, setInterest] = useState('');
+  const [can3D] = useState(supports3D);
+  const [robotReady, setRobotReady] = useState(false);
+  const [robotFailed, setRobotFailed] = useState(false);
+  const use3D = can3D && !robotFailed;
   const progressRef = useRef(null);
   const typed = useTypingEffect(ROLES);
 
@@ -688,11 +870,31 @@ export default function App() {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
+  /* "Request a quote" on a service: pre-select the project type, then jump to the form */
+  const requestQuote = useCallback(
+    (type) => {
+      setInterest(type);
+      go('contact');
+    },
+    [go]
+  );
+
+  const navActive = ACTIVE_MAP[activeSection] || activeSection;
+
   return (
     <div className="app">
-      <a href="#about" className="skip-link">Skip to content</a>
+      <a href="#services" className="skip-link">Skip to content</a>
       <div className="scroll-progress" ref={progressRef} aria-hidden="true" />
       <Particles />
+
+      {/* 3D robot: one fixed layer for the whole page (hero spot -> corner companion) */}
+      {use3D && (
+        <Boundary fallback={null} onError={() => setRobotFailed(true)}>
+          <Suspense fallback={null}>
+            <Robot3D onReady={() => setRobotReady(true)} />
+          </Suspense>
+        </Boundary>
+      )}
 
       {/* ── NAVBAR ── */}
       <div className={`nav-overlay ${menuOpen ? 'show' : ''}`} onClick={() => setMenuOpen(false)} />
@@ -703,13 +905,13 @@ export default function App() {
         <ul className={`nav-links ${menuOpen ? 'open' : ''}`}>
           {NAV.map(({ id, label }) => (
             <li key={id}>
-              <button className={`nav-btn ${activeSection === id ? 'active' : ''}`} onClick={() => go(id)}>
+              <button className={`nav-btn ${navActive === id ? 'active' : ''}`} onClick={() => go(id)}>
                 {label}
               </button>
             </li>
           ))}
           <li className="nav-cta">
-            <button className="btn-primary btn-sm" onClick={() => go('contact')}>Hire me</button>
+            <button className="btn-primary btn-sm" onClick={() => go('contact')}>Get a quote</button>
           </li>
         </ul>
         <button
@@ -731,43 +933,140 @@ export default function App() {
           <div className="hero-content">
             <div className="hero-text">
               <div className="hero-badge">
-                <span className="status-dot" aria-hidden="true" /> Available for commissions
+                <span className="status-dot" aria-hidden="true" /> Available for new projects
               </div>
               <p className="hero-greeting">Hi, I'm</p>
               <h1 className="hero-name">Andrew Mata</h1>
-              <h2 className="hero-role" aria-label={ROLES.join(', ')}>
+              <h2 className="hero-role" aria-label={`I build ${ROLES.join(', ')}`}>
+                <span className="role-prefix">I build </span>
                 <span className="typed">{typed}</span>
                 <span className="cursor" aria-hidden="true">|</span>
               </h2>
               <p className="hero-bio">
-                A Bachelor of Science in Information Technology graduate, honored with Cum Laude distinction.
-                Passionate about building modern, user-friendly web experiences and turning ideas into real products.
+                I turn ideas into reliable, easy-to-use software, from online reservations and admin dashboards to
+                IoT monitoring. BSIT graduate, Cum Laude, with live projects you can try today.
               </p>
               <div className="hero-cta">
-                <button className="btn-primary" onClick={() => go('projects')}>
-                  View projects <Icon name="arrow-right" size={16} />
+                <button className="btn-primary" onClick={() => go('contact')}>
+                  Start a project <Icon name="arrow-right" size={16} />
                 </button>
-                <button className="btn-outline" onClick={() => go('contact')}>Contact me</button>
+                <button className="btn-outline" onClick={() => go('projects')}>View my work</button>
               </div>
+              <ul className="trust-row">
+                {TRUST.map((t) => (
+                  <li key={t.label}>
+                    <Icon name={t.icon} size={16} />
+                    <span><strong>{t.value}</strong> {t.label}</span>
+                  </li>
+                ))}
+              </ul>
               <div className="hero-social">
                 <a href={`mailto:${EMAIL}`} aria-label="Email"><Icon name="mail" size={18} /></a>
                 <a href={GITHUB} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Icon name="github" size={18} /></a>
                 <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Icon name="linkedin" size={18} /></a>
+                {RESUME_URL && (
+                  <a className="social-text" href={RESUME_URL} download>
+                    <Icon name="download" size={16} /> Download CV
+                  </a>
+                )}
               </div>
             </div>
 
             <div className="hero-image">
-              <HeroVisual />
+              <HeroVisual use3D={use3D} ready={robotReady} />
             </div>
           </div>
-          <button className="scroll-hint" onClick={() => go('about')} aria-label="Scroll to About">
+          <button className="scroll-hint" onClick={() => go('services')} aria-label="Scroll to Services">
             <span />
           </button>
         </Section>
 
+        {/* ── SERVICES ── */}
+        <Section id="services" className="services">
+          <SectionHeader
+            label="Services"
+            title="How I Can Help"
+            intro="Pick a starting point. Every project begins with a short chat about your goals, and you get a clear plan and estimate before any work starts."
+          />
+          <div className="services-grid">
+            {SERVICES.map((sv, i) => (
+              <Reveal key={sv.title} delay={i * 100} className="slot">
+                <Tilt className="service-card" max={5}>
+                  <div className="service-icon"><Icon name={sv.icon} size={24} /></div>
+                  <h3>{sv.title}</h3>
+                  <p>{sv.text}</p>
+                  <ul className="service-features">
+                    {sv.features.map((f) => (
+                      <li key={f}><Icon name="check" size={15} />{f}</li>
+                    ))}
+                  </ul>
+                  <p className="service-best"><strong>Best for:</strong> {sv.bestFor}</p>
+                  <button className="service-cta" onClick={() => requestQuote(sv.interest)}>
+                    Request a quote <Icon name="arrow-right" size={16} />
+                  </button>
+                </Tilt>
+              </Reveal>
+            ))}
+          </div>
+        </Section>
+
+        {/* ── PROJECTS ── */}
+        <Section id="projects" className="projects">
+          <SectionHeader
+            label="Selected work"
+            title="What I've Built"
+            intro="Real, working products you can open and try."
+          />
+          <div className="project-grid">
+            {PROJECTS.map((p, i) => (
+              <ProjectCard key={p.title} n={i + 1} delay={i * 120} {...p} />
+            ))}
+          </div>
+        </Section>
+
+        {/* ── TESTIMONIALS (appears once you add some above) ── */}
+        {TESTIMONIALS.length > 0 && (
+          <Section id="testimonials" className="testimonials">
+            <SectionHeader label="Testimonials" title="What Clients Say" />
+            <div className="testimonial-grid">
+              {TESTIMONIALS.map((t, i) => (
+                <Reveal key={t.name} delay={i * 100} className="slot">
+                  <figure className="testimonial">
+                    <blockquote>{t.quote}</blockquote>
+                    <figcaption><strong>{t.name}</strong>{t.role && <span>{t.role}</span>}</figcaption>
+                  </figure>
+                </Reveal>
+              ))}
+            </div>
+          </Section>
+        )}
+
+        {/* ── PROCESS ── */}
+        <Section id="process" className="process">
+          <SectionHeader
+            label="Process"
+            title="How We'll Work Together"
+            intro="A simple, transparent process from your first message to launch day."
+          />
+          <div className="process-grid">
+            {PROCESS.map((st, i) => (
+              <Reveal key={st.title} delay={i * 100} className="slot">
+                <Tilt className="process-step" max={4}>
+                  <div className="process-top">
+                    <span className="process-icon"><Icon name={st.icon} size={22} /></span>
+                    <span className="process-num">{String(i + 1).padStart(2, '0')}</span>
+                  </div>
+                  <h3>{st.title}</h3>
+                  <p>{st.text}</p>
+                </Tilt>
+              </Reveal>
+            ))}
+          </div>
+        </Section>
+
         {/* ── ABOUT ── */}
         <Section id="about" className="about">
-          <SectionHeader label="01 / About" title="Who I Am" />
+          <SectionHeader label="About" title="Who I Am" />
           <div className="about-grid">
             <div className="about-text">
               <p>
@@ -788,11 +1087,11 @@ export default function App() {
               </div>
             </div>
             <div className="about-stats">
-              {STATS.map((s, i) => (
-                <Reveal key={s.label} delay={i * 100}>
+              {STATS.map((st, i) => (
+                <Reveal key={st.label} delay={i * 100}>
                   <Tilt className="stat-card" max={6}>
-                    <span className="stat-num"><Counter target={s.target} suffix={s.suffix} /></span>
-                    <span className="stat-label">{s.label}</span>
+                    <span className="stat-num"><Counter target={st.target} suffix={st.suffix} /></span>
+                    <span className="stat-label">{st.label}</span>
                   </Tilt>
                 </Reveal>
               ))}
@@ -800,37 +1099,16 @@ export default function App() {
           </div>
         </Section>
 
-        {/* ── SERVICES ── */}
-        <Section id="services" className="services">
-          <SectionHeader label="02 / Services" title="What I Can Do For You" />
-          <div className="services-grid">
-            {SERVICES.map((s, i) => (
-              <Reveal key={s.title} delay={i * 120} className="slot">
-                <Tilt className="service-card" max={5}>
-                  <div className="service-icon"><Icon name={s.icon} size={24} /></div>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
-                  <ul className="service-features">
-                    {s.features.map((f) => (
-                      <li key={f}><Icon name="check" size={15} />{f}</li>
-                    ))}
-                  </ul>
-                </Tilt>
-              </Reveal>
-            ))}
-          </div>
-        </Section>
-
         {/* ── SKILLS ── */}
         <Section id="skills" className="skills">
-          <SectionHeader label="03 / Skills" title="Tech Stack" />
+          <SectionHeader label="Skills" title="Tech Stack" />
           <div className="skills-groups">
             {SKILL_GROUPS.map((g, i) => (
               <Reveal key={g.title} delay={i * 120} className="slot">
                 <Tilt className="skill-group" max={4}>
                   <h3>{g.title}</h3>
                   <div className="skill-list">
-                    {g.skills.map((s) => <span key={s} className="skill-badge">{s}</span>)}
+                    {g.skills.map((sk) => <span key={sk} className="skill-badge">{sk}</span>)}
                   </div>
                 </Tilt>
               </Reveal>
@@ -838,12 +1116,18 @@ export default function App() {
           </div>
         </Section>
 
-        {/* ── PROJECTS ── */}
-        <Section id="projects" className="projects">
-          <SectionHeader label="04 / Projects" title="What I've Built" />
-          <div className="project-grid">
-            {PROJECTS.map((p, i) => (
-              <ProjectCard key={p.title} n={i + 1} delay={i * 120} {...p} />
+        {/* ── FAQ ── */}
+        <Section id="faq" className="faq">
+          <SectionHeader label="FAQ" title="Common Questions" />
+          <div className="faq-list">
+            {FAQ.map((f) => (
+              <details key={f.q} className="faq-item">
+                <summary>
+                  {f.q}
+                  <Icon name="chevron-down" size={18} />
+                </summary>
+                <p>{f.a}</p>
+              </details>
             ))}
           </div>
         </Section>
@@ -851,9 +1135,9 @@ export default function App() {
         {/* ── CONTACT ── */}
         <Section id="contact" className="contact">
           <SectionHeader
-            label="05 / Contact"
+            label="Contact"
             title="Let's Work Together"
-            intro="Ready to bring your project to life? I'm available for freelance work and commissions. Let's discuss how I can help you achieve your goals."
+            intro="Tell me what you need and I'll reply within 24 hours with next steps. No obligation."
           />
           <div className="contact-grid">
             <div className="contact-info">
@@ -881,12 +1165,34 @@ export default function App() {
                 </span>
                 <Icon name="arrow-up-right" size={18} />
               </a>
-              <p className="response-time"><Icon name="clock" size={16} /> Typically responds within 24 hours</p>
+              <CopyEmail />
+              <div className="next-steps">
+                <h3>What happens next</h3>
+                <ol>
+                  <li>I read your message and reply within 24 hours.</li>
+                  <li>We have a short chat to clarify scope and goals.</li>
+                  <li>You get a clear plan and estimate, with no obligation.</li>
+                </ol>
+              </div>
             </div>
-            <ContactForm />
+            <ContactForm interest={interest} />
           </div>
         </Section>
       </main>
+
+      {/* ── CLOSING CALL TO ACTION ── */}
+      <Reveal className="cta-band">
+        <div className="cta-inner">
+          <h2>Have a project in mind?</h2>
+          <p>Let's talk about what you need. I reply within 24 hours.</p>
+          <div className="cta-actions">
+            <button className="btn-primary" onClick={() => go('contact')}>
+              Start a project <Icon name="arrow-right" size={16} />
+            </button>
+            <a className="btn-outline" href={`mailto:${EMAIL}`}>Email me</a>
+          </div>
+        </div>
+      </Reveal>
 
       {/* ── FOOTER ── */}
       <footer className="footer">
