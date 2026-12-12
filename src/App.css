@@ -1342,9 +1342,10 @@ section[id] { scroll-margin-top: 70px; }
 
 .trust-row {
   list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem 1.6rem;
+  /* four highlights in a tidy 2 x 2 grid */
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0.7rem 1.8rem;
   margin: 1.75rem 0 0;
   padding: 0;
 }

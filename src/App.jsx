@@ -23,6 +23,7 @@ const ROLES = ['booking systems', 'admin dashboards', 'business websites', 'IoT 
 /* quick proof points under the hero buttons */
 const TRUST = [
   { icon: 'award', value: 'Cum Laude', label: 'BSIT graduate' },
+  { icon: 'briefcase', value: '1 yr', label: 'experience' },
   { icon: 'layers', value: '4+', label: 'projects built' },
   { icon: 'clock', value: '24h', label: 'reply time' },
 ];
@@ -42,6 +43,7 @@ const ACTIVE_MAP = { testimonials: 'projects', skills: 'about' };
 
 const STATS = [
   { target: 4, suffix: '+', label: 'Projects Built' },
+  { target: 1, suffix: ' yr', label: 'Experience' },
   { target: 4, suffix: ' yrs', label: 'of Study' },
   { target: '∞', suffix: '', label: 'Curiosity' },
 ];
@@ -189,6 +191,12 @@ const TIMELINES = ['As soon as possible', 'Within 1–2 months', '3+ months', 'N
 ══════════════════════════════════════════ */
 const ICONS = {
   'arrow-up-right': <path d="M7 17 17 7M7 7h10v10" />,
+  briefcase: (
+    <>
+      <rect x="2" y="7" width="20" height="14" rx="2" />
+      <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20" />
+    </>
+  ),
   'arrow-right': <path d="M5 12h14M12 5l7 7-7 7" />,
   'arrow-up': <path d="M12 19V5M5 12l7-7 7 7" />,
   check: <path d="M20 6 9 17l-5-5" />,
