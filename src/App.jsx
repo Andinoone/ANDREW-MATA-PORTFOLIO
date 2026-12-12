@@ -37,7 +37,8 @@ const NAV = [
 ];
 
 /* sections that are not in the menu highlight their neighbour instead */
-const ACTIVE_MAP = { testimonials: 'projects', skills: 'about', faq: 'contact' };
+/* FAQ is not in the menu, so nothing is highlighted while you read it */
+const ACTIVE_MAP = { testimonials: 'projects', skills: 'about' };
 
 const STATS = [
   { target: 4, suffix: '+', label: 'Projects Built' },
@@ -89,15 +90,6 @@ const SKILL_GROUPS = [
 const PROJECTS = [
   {
     kind: 'Full-stack web app',
-    title: 'PickleHub — Pickleball Court Booking',
-    href: 'https://picklehub.firebaseapp.com/',
-    description:
-      'An online court booking system for a pickleball club. Players choose a date, court and time slot from a live availability grid and send a booking request, no account needed.',
-    features: 'Live availability grid, booking ID lookup & cancellation, admin confirmation',
-    tech: ['Next.js', 'Firebase'],
-  },
-  {
-    kind: 'Full-stack web app',
     title: 'Online Hotel Booking System',
     href: 'https://hotelbookingfront.onrender.com',
     description:
@@ -105,6 +97,20 @@ const PROJECTS = [
     features: 'Room booking, Admin dashboard, real-time availability',
     tech: ['HTML', 'CSS', 'JavaScript', 'Angular', 'Node.js', 'Express', 'MySQL', 'Tailwind CSS'],
     images: ['/hotel1.jpg', '/hotel2.jpg', '/hotel3.jpg', '/hotel4.jpg'],
+    /* lead project: full width, so its four screenshots sit in one row */
+    wide: true,
+    alts: ['Hotel booking: front desk dashboard', 'Hotel booking: admin analytics dashboard', 'Hotel booking: room availability step', 'Hotel booking: guest home page'],
+  },
+  {
+    kind: 'Full-stack web app',
+    title: 'PickleHub — Pickleball Court Booking',
+    href: 'https://picklehub.firebaseapp.com/',
+    description:
+      'An online court booking system for a pickleball club. Players choose a date, court and time slot from a live availability grid and send a booking request, no account needed.',
+    features: 'Live availability grid, booking ID lookup & cancellation, admin confirmation',
+    tech: ['Next.js', 'Firebase'],
+    images: ['/picklehub1.jpg', '/picklehub2.jpg'],
+    alts: ['PickleHub home page', 'PickleHub court booking form and availability grid'],
   },
   {
     kind: 'Full-stack web app',
@@ -114,6 +120,8 @@ const PROJECTS = [
       'A comprehensive dormitory management platform with multi-role dashboards for tenants, admins, accounting, and superadmins.',
     features: 'Admin, Tenant, Accounting & Superadmin dashboards',
     tech: ['React', 'Node.js', 'Express', 'MySQL', 'Tailwind CSS'],
+    images: ['/bcflats1.jpg', '/bcflats2.jpg'],
+    alts: ['BCFlats dormitory home page', 'BCFlats about and amenities section'],
   },
   {
     kind: 'IoT / Embedded',
@@ -121,6 +129,10 @@ const PROJECTS = [
     description:
       'Hardware projects using Arduino Uno and ESP32 microcontrollers with various sensors — temperature, humidity, water level, and more.',
     tech: ['Arduino', 'ESP32', 'C++', 'Sensors'],
+    /* no demo to open: a short full-width strip at the end */
+    wide: true,
+    href: '#contact',
+    linkLabel: 'Ask about an IoT build',
   },
 ];
 
@@ -559,7 +571,7 @@ function Tilt({ max = 5, className = '', children }) {
 }
 
 /* Image gallery modal (portal, so it is never clipped). ← → to browse, Esc to close */
-function ImageModal({ images, index, onClose, onChange }) {
+function ImageModal({ images, alts = [], index, onClose, onChange }) {
   const count = images.length;
   const prev = useCallback(() => onChange((index - 1 + count) % count), [index, count, onChange]);
   const next = useCallback(() => onChange((index + 1) % count), [index, count, onChange]);
@@ -584,7 +596,7 @@ function ImageModal({ images, index, onClose, onChange }) {
         <button className="modal-close" onClick={onClose} aria-label="Close image">
           <Icon name="x" size={16} />
         </button>
-        <img src={images[index]} alt={`Screenshot ${index + 1} of ${count}`} />
+        <img src={images[index]} alt={alts[index] || `Screenshot ${index + 1} of ${count}`} />
         {count > 1 && (
           <>
             <button className="modal-nav prev" onClick={prev} aria-label="Previous image">
@@ -602,11 +614,12 @@ function ImageModal({ images, index, onClose, onChange }) {
   );
 }
 
-function ProjectCard({ n, kind, title, href, description, features, tech, images = [], delay = 0 }) {
+function ProjectCard({ n, kind, title, href, linkLabel, wide, description, features, tech, images = [], alts = [], delay = 0 }) {
+  const internal = href?.startsWith('#');
   const [openIdx, setOpenIdx] = useState(null);
 
   return (
-    <Reveal delay={delay} className="slot">
+    <Reveal delay={delay} className={`slot ${wide ? 'wide' : ''}`}>
       <Tilt className="project-card" max={3}>
         <div className="card-top">
           <span className="card-index">{String(n).padStart(2, '0')}</span>
@@ -631,21 +644,26 @@ function ProjectCard({ n, kind, title, href, description, features, tech, images
                 onClick={() => setOpenIdx(i)}
                 aria-label={`View screenshot ${i + 1} of ${title}`}
               >
-                <img src={src} alt="" loading="lazy" />
+                <img src={src} alt={alts[i] || `${title} screenshot ${i + 1}`} loading="lazy" />
                 <span className="img-zoom-icon"><Icon name="zoom" size={22} /></span>
               </button>
             ))}
           </div>
         )}
-        {href && (
+        {href && internal && (
+          <a className="card-link" href={href}>
+            {linkLabel || 'Learn more'} <Icon name="arrow-right" size={16} />
+          </a>
+        )}
+        {href && !internal && (
           <a className="card-link" href={href} target="_blank" rel="noopener noreferrer">
-            View live project <Icon name="arrow-up-right" size={16} />
+            {linkLabel || 'View live project'} <Icon name="arrow-up-right" size={16} />
           </a>
         )}
       </Tilt>
 
       {openIdx !== null && (
-        <ImageModal images={images} index={openIdx} onChange={setOpenIdx} onClose={() => setOpenIdx(null)} />
+        <ImageModal images={images} alts={alts} index={openIdx} onChange={setOpenIdx} onClose={() => setOpenIdx(null)} />
       )}
     </Reveal>
   );
@@ -1024,6 +1042,20 @@ export default function App() {
           </div>
         </Section>
 
+        {/* ── CALL TO ACTION (right after the work, while it's fresh) ── */}
+        <Reveal className="cta-band">
+          <div className="cta-inner">
+            <h2>Have a project in mind?</h2>
+            <p>Let's talk about what you need. I reply within 24 hours.</p>
+            <div className="cta-actions">
+              <button className="btn-primary" onClick={() => go('contact')}>
+                Start a project <Icon name="arrow-right" size={16} />
+              </button>
+              <a className="btn-outline" href={`mailto:${EMAIL}`}>Email me</a>
+            </div>
+          </div>
+        </Reveal>
+
         {/* ── TESTIMONIALS (appears once you add some above) ── */}
         {TESTIMONIALS.length > 0 && (
           <Section id="testimonials" className="testimonials">
@@ -1179,20 +1211,6 @@ export default function App() {
           </div>
         </Section>
       </main>
-
-      {/* ── CLOSING CALL TO ACTION ── */}
-      <Reveal className="cta-band">
-        <div className="cta-inner">
-          <h2>Have a project in mind?</h2>
-          <p>Let's talk about what you need. I reply within 24 hours.</p>
-          <div className="cta-actions">
-            <button className="btn-primary" onClick={() => go('contact')}>
-              Start a project <Icon name="arrow-right" size={16} />
-            </button>
-            <a className="btn-outline" href={`mailto:${EMAIL}`}>Email me</a>
-          </div>
-        </div>
-      </Reveal>
 
       {/* ── FOOTER ── */}
       <footer className="footer">

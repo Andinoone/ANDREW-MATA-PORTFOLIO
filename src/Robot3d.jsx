@@ -15,8 +15,15 @@ const CANVAS = 560;     // canvas size in CSS px at scale 1 (scaled with CSS tra
 const ROBOT_PX = 317;   // robot height in px inside that canvas at scale 1
 const BLUE = '#3b5bff';
 
+const ROBOT_W = 515;    // robot width in px (arms spread) at scale 1
+
 const DOCK_AFTER = 160; // scrollY (px) where it jumps out of the hero
 const BACK_BEFORE = 70; // scrollY (px) where it jumps back in
+
+/* page content width: .section max-width (1100px) minus its 2rem side padding.
+   Keep in step with App.css. The robot only docks beside the content when it fits in the margin. */
+const CONTENT_W = 1036;
+const MIN_SIDE_SCALE = 0.24; // smaller than this in the margin and it switches to the compact corner mode
 
 /* which side it docks on, per section (wide screens only) */
 const SIDE = { services: 'right', projects: 'left', testimonials: 'right', process: 'right', about: 'left', skills: 'right', faq: 'left', contact: 'right' };
@@ -111,8 +118,22 @@ function Companion({ ui, wrapRef, bubbleRef, setBubble, onReady }) {
     }
 
     const mobile = W < 768;
-    const wantSide = W >= 1360 ? SIDE[s.section] || 'right' : 'right';
-    const wantMode = s.mode === 'hero' ? (sy > DOCK_AFTER ? 'dock' : 'hero') : sy < BACK_BEFORE ? 'hero' : 'dock';
+    /* free space beside the content, on each side */
+    const gutter = (W - CONTENT_W) / 2 - 24;
+    const sideScale = Math.min(0.35, gutter / ROBOT_W);
+    /* roomy: it fits in the empty margin, so it never covers text.
+       compact: it shrinks into the bottom-right corner and only talks when you tap or hover it. */
+    const roomy = sideScale >= MIN_SIDE_SCALE;
+    const wantSide = roomy ? SIDE[s.section] || 'right' : 'right';
+    /* on phones the hero spot is lower down, so wait until you've scrolled past it before jumping out */
+    if (!s.anchor || !s.anchor.isConnected) s.anchor = document.querySelector('[data-robot-anchor]');
+    let dockAfter = DOCK_AFTER;
+    if (s.anchor) {
+      const r = s.anchor.getBoundingClientRect();
+      dockAfter = Math.max(DOCK_AFTER, r.top + sy + r.height * 0.5 - H * 0.4);
+    }
+    const backBefore = dockAfter - (DOCK_AFTER - BACK_BEFORE);
+    const wantMode = s.mode === 'hero' ? (sy > dockAfter ? 'dock' : 'hero') : sy < backBefore ? 'hero' : 'dock';
 
     if (wantMode !== s.mode) {
       /* jump out of / back into the hero */
@@ -132,7 +153,6 @@ function Companion({ ui, wrapRef, bubbleRef, setBubble, onReady }) {
     }
 
     /* where should it be, and how big? */
-    if (!s.anchor || !s.anchor.isConnected) s.anchor = document.querySelector('[data-robot-anchor]');
     let tx, ty, ts;
     if (s.mode === 'hero' && s.anchor) {
       const r = s.anchor.getBoundingClientRect();
@@ -141,12 +161,12 @@ function Companion({ ui, wrapRef, bubbleRef, setBubble, onReady }) {
       tx = r.left + r.width / 2;
       ty = r.top + r.height * 0.46;
     } else {
-      const S = mobile ? 0.25 : 0.35;
+      const S = roomy ? sideScale : mobile ? 0.15 : 0.19;
       const rp = ROBOT_PX * S;
-      const hw = 285 * S; /* half the robot's width, with room for spread arms */
+      const hw = (ROBOT_W / 2) * S; /* half the robot's width, with room for spread arms */
       const right = s.side === 'right';
       ts = u.dismissed ? 0 : S;
-      tx = right ? W - 16 - hw : 16 + hw;
+      tx = right ? W - 12 - hw : 12 + hw;
       ty = right ? H - 88 - rp * 0.5 : H - 24 - rp * 0.5; /* right side sits above the back-to-top button */
     }
 
@@ -179,7 +199,10 @@ function Companion({ ui, wrapRef, bubbleRef, setBubble, onReady }) {
       s.tipSection = s.section;
       s.tipUntil = now + 4500;
     }
-    const show = docked && s.jumpT > 0.6 && (now < s.tipUntil || u.hover || u.bubbleHover || now < u.keepUntil);
+    /* tips pop up by themselves only when the robot has the margin to itself;
+       in compact mode they would cover the page, so they wait for a hover or tap */
+    const asked = u.hover || u.bubbleHover || now < u.keepUntil;
+    const show = docked && s.jumpT > 0.6 && (asked || (roomy && now < s.tipUntil));
     const text = TIPS[s.section] || TIPS.hero;
     if (show !== s.shown || text !== s.text) {
       s.shown = show;
@@ -188,20 +211,17 @@ function Companion({ ui, wrapRef, bubbleRef, setBubble, onReady }) {
     }
     const b = bubbleRef.current;
     if (b && s.shown) {
+      /* the bubble always sits right above the robot, inside the same margin */
       const rp = ROBOT_PX * s.s;
-      if (mobile) {
-        /* on phones the bubble sits above the robot instead of beside it */
-        b.style.top = `${Math.max(76, s.y - arc - rp * 0.5 - 62)}px`;
+      const above = s.y - arc - rp * 0.55 - b.offsetHeight - 6;
+      b.style.top = `${Math.max(76, above)}px`;
+      b.style.maxWidth = roomy ? `${Math.max(150, Math.floor(gutter))}px` : '';
+      if (s.side === 'right') {
         b.style.left = 'auto';
         b.style.right = '12px';
-      } else if (s.side === 'right') {
-        b.style.top = `${Math.max(76, s.y - arc - rp * 0.6)}px`;
-        b.style.left = 'auto';
-        b.style.right = `${W - (s.x - rp * 0.55) + 6}px`;
       } else {
-        b.style.top = `${Math.max(76, s.y - arc - rp * 0.6)}px`;
         b.style.right = 'auto';
-        b.style.left = `${s.x + rp * 0.55 + 6}px`;
+        b.style.left = '12px';
       }
     }
 
@@ -394,6 +414,8 @@ export default function RobotCompanion({ onReady }) {
           onBlur={() => hover('hover', false)}
           onClick={() => {
             ui.current.clicks += 1;
+            /* a tap (no hover on phones) shows the tip for a few seconds */
+            ui.current.keepUntil = performance.now() + 3500;
           }}
         />
       </div>
