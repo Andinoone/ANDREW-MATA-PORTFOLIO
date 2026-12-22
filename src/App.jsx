@@ -1,6 +1,8 @@
 import './App.css';
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Board, DepthField, Laptop, Leave, Pass, Scrub } from './Scenes';
+import { prefersReduced, useStage } from './scroll';
 
 /* The 3D scene (three.js is heavy) is split into its own chunk and only loaded when needed.
    NOTE: the name must match your file's name exactly, including upper/lower case. */
@@ -42,10 +44,9 @@ const NAV = [
 const ACTIVE_MAP = { testimonials: 'projects', skills: 'about' };
 
 const STATS = [
-  { target: 4, suffix: '+', label: 'Projects Built' },
-  { target: 1, suffix: ' yr', label: 'Experience' },
-  { target: 4, suffix: ' yrs', label: 'of Study' },
-  { target: '∞', suffix: '', label: 'Curiosity' },
+  { target: 4, suffix: '+', label: 'projects built' },
+  { target: 1, suffix: ' yr', label: 'of experience' },
+  { target: 4, suffix: ' yrs', label: 'of study' },
 ];
 
 const SERVICES = [
@@ -99,8 +100,6 @@ const PROJECTS = [
     features: 'Room booking, Admin dashboard, real-time availability',
     tech: ['HTML', 'CSS', 'JavaScript', 'Angular', 'Node.js', 'Express', 'MySQL', 'Tailwind CSS'],
     images: ['/hotel1.jpg', '/hotel2.jpg', '/hotel3.jpg', '/hotel4.jpg'],
-    /* lead project: full width, so its four screenshots sit in one row */
-    wide: true,
     alts: ['Hotel booking: front desk dashboard', 'Hotel booking: admin analytics dashboard', 'Hotel booking: room availability step', 'Hotel booking: guest home page'],
   },
   {
@@ -111,8 +110,8 @@ const PROJECTS = [
       'An online court booking system for a pickleball club. Players choose a date, court and time slot from a live availability grid and send a booking request, no account needed.',
     features: 'Live availability grid, booking ID lookup & cancellation, admin confirmation',
     tech: ['Next.js', 'Firebase'],
-    images: ['/picklehub1.jpg', '/picklehub2.jpg'],
-    alts: ['PickleHub home page', 'PickleHub court booking form and availability grid'],
+    images: ['/picklehub2.jpg', '/picklehub1.jpg'],
+    alts: ['PickleHub court booking form and availability grid', 'PickleHub home page'],
   },
   {
     kind: 'Full-stack web app',
@@ -125,18 +124,18 @@ const PROJECTS = [
     images: ['/bcflats1.jpg', '/bcflats2.jpg'],
     alts: ['BCFlats dormitory home page', 'BCFlats about and amenities section'],
   },
-  {
-    kind: 'IoT / Embedded',
-    title: 'Arduino & ESP32 Projects',
-    description:
-      'Hardware projects using Arduino Uno and ESP32 microcontrollers with various sensors — temperature, humidity, water level, and more.',
-    tech: ['Arduino', 'ESP32', 'C++', 'Sensors'],
-    /* no demo to open: a short full-width strip at the end */
-    wide: true,
-    href: '#contact',
-    linkLabel: 'Ask about an IoT build',
-  },
 ];
+
+const IOT = {
+  title: 'Arduino & ESP32 Projects',
+  description:
+    'Hardware projects using Arduino Uno and ESP32 microcontrollers with various sensors — temperature, humidity, water level, and more.',
+  tech: ['Arduino', 'ESP32', 'C++', 'Sensors'],
+};
+
+/* where each project's first screenshot sits in the laptop's reel */
+const SHOTS = PROJECTS.flatMap((p) => p.images);
+const FIRST_SHOT = PROJECTS.map((_, i) => PROJECTS.slice(0, i).reduce((n, p) => n + p.images.length, 0));
 
 const PROCESS = [
   { icon: 'search', title: 'Discover', text: 'We talk through your goals, your users and your deadline, so the scope is clear before anything is built.' },
@@ -341,11 +340,12 @@ function Icon({ name, size = 20 }) {
 
 /* Typing effect — one small state machine, no stray timers */
 function useTypingEffect(words, speed = 90, pause = 1600) {
-  const [text, setText] = useState('');
+  const [text, setText] = useState(() => (prefersReduced() ? words[0] : ''));
   const [wordIdx, setWordIdx] = useState(0);
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
+    if (prefersReduced()) return;
     const word = words[wordIdx];
     const atEnd = !deleting && text === word;
     const delay = atEnd ? pause : deleting ? speed / 2 : speed;
@@ -393,11 +393,11 @@ function useInView(threshold = 0.12) {
 
 /* Animated counter (eased) */
 function Counter({ target, suffix = '', duration = 1600 }) {
-  const [value, setValue] = useState(0);
+  const [value, setValue] = useState(() => (prefersReduced() ? target : 0));
   const [ref, inView] = useInView(0.5);
 
   useEffect(() => {
-    if (!inView || typeof target !== 'number') return;
+    if (!inView || typeof target !== 'number' || prefersReduced()) return;
     let raf;
     const start = performance.now();
     const tick = (now) => {
@@ -417,116 +417,17 @@ function Counter({ target, suffix = '', duration = 1600 }) {
   );
 }
 
-/* Quiet particle network that gently moves away from the cursor */
-function Particles() {
-  const canvasRef = useRef(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const mouse = { x: -9999, y: -9999 };
-    let W = 0;
-    let H = 0;
-    let raf;
-
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-
-    const count = W < 700 ? 38 : 70;
-    const dots = Array.from({ length: count }, () => ({
-      x: Math.random() * W,
-      y: Math.random() * H,
-      r: Math.random() * 1.6 + 0.8,
-      vx: (Math.random() - 0.5) * 0.25,
-      vy: (Math.random() - 0.5) * 0.25,
-      a: Math.random() * 0.45 + 0.4,
-    }));
-
-    const draw = () => {
-      ctx.clearRect(0, 0, W, H);
-
-      for (const d of dots) {
-        d.x += d.vx;
-        d.y += d.vy;
-        if (d.x < 0) d.x = W;
-        if (d.x > W) d.x = 0;
-        if (d.y < 0) d.y = H;
-        if (d.y > H) d.y = 0;
-
-        const mx = d.x - mouse.x;
-        const my = d.y - mouse.y;
-        const md = Math.hypot(mx, my);
-        if (md < 140 && md > 0) {
-          const push = (1 - md / 140) * 1.2;
-          d.x += (mx / md) * push;
-          d.y += (my / md) * push;
-        }
-
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(99,130,246,${d.a})`;
-        ctx.fill();
-      }
-
-      for (let i = 0; i < dots.length; i++) {
-        for (let j = i + 1; j < dots.length; j++) {
-          const dist = Math.hypot(dots[i].x - dots[j].x, dots[i].y - dots[j].y);
-          if (dist < 150) {
-            ctx.beginPath();
-            ctx.moveTo(dots[i].x, dots[i].y);
-            ctx.lineTo(dots[j].x, dots[j].y);
-            ctx.strokeStyle = `rgba(110,145,255,${0.3 * (1 - dist / 150)})`;
-            ctx.lineWidth = 0.9;
-            ctx.stroke();
-          }
-        }
-      }
-
-      if (!reduce) raf = requestAnimationFrame(draw);
-    };
-    draw();
-
-    const onMove = (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-    };
-    window.addEventListener('resize', resize);
-    window.addEventListener('pointermove', onMove, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('pointermove', onMove);
-    };
-  }, []);
-
-  return <canvas ref={canvasRef} className="particles-canvas" aria-hidden="true" />;
-}
-
-/* Section that fades in when scrolled to */
+/* Plain section: the motion lives on the pieces inside it */
 function Section({ id, className, children }) {
-  const [ref, inView] = useInView(0.1);
-  return (
-    <section id={id} ref={ref} className={`section ${className ?? ''} ${inView ? 'visible' : ''}`}>
-      {children}
-    </section>
-  );
+  return <section id={id} className={`section ${className ?? ''}`}>{children}</section>;
 }
 
-function SectionHeader({ label, title, intro }) {
+function SectionHeader({ title, intro }) {
   return (
-    <header className="section-header">
-      <div className="section-label">{label}</div>
+    <Scrub className="section-header">
       <h2 className="section-title">{title}</h2>
       {intro && <p className="section-intro">{intro}</p>}
-    </header>
+    </Scrub>
   );
 }
 
@@ -539,40 +440,6 @@ function Reveal({ delay = 0, className = '', children }) {
       className={`reveal ${inView ? 'in' : ''} ${className}`}
       style={{ transitionDelay: `${delay}ms` }}
     >
-      {children}
-    </div>
-  );
-}
-
-/* 3D tilt: the card leans slightly toward the cursor and a soft glare follows it */
-function Tilt({ max = 5, className = '', children }) {
-  const ref = useRef(null);
-
-  const onMove = useCallback(
-    (e) => {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
-      const el = ref.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width;
-      const py = (e.clientY - r.top) / r.height;
-      el.style.setProperty('--ry', `${(px - 0.5) * max * 2}deg`);
-      el.style.setProperty('--rx', `${-(py - 0.5) * max * 2}deg`);
-      el.style.setProperty('--gx', `${px * 100}%`);
-      el.style.setProperty('--gy', `${py * 100}%`);
-    },
-    [max]
-  );
-
-  const onLeave = useCallback(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.setProperty('--rx', '0deg');
-    el.style.setProperty('--ry', '0deg');
-  }, []);
-
-  return (
-    <div ref={ref} className={`tilt ${className}`} onPointerMove={onMove} onPointerLeave={onLeave}>
       {children}
     </div>
   );
@@ -622,58 +489,41 @@ function ImageModal({ images, alts = [], index, onClose, onChange }) {
   );
 }
 
-function ProjectCard({ n, kind, title, href, linkLabel, wide, description, features, tech, images = [], alts = [], delay = 0 }) {
-  const internal = href?.startsWith('#');
+/* One project: its text scrolls normally while the pinned laptop shows its screenshots.
+   Without room for the laptop (phones, reduced motion) the main screenshot sits above the text. */
+function Project({ title, kind, href, description, features, tech, images, alts, first, stage }) {
   const [openIdx, setOpenIdx] = useState(null);
 
   return (
-    <Reveal delay={delay} className={`slot ${wide ? 'wide' : ''}`}>
-      <Tilt className="project-card" max={3}>
-        <div className="card-top">
-          <span className="card-index">{String(n).padStart(2, '0')}</span>
-          <span className="card-kind">{kind}</span>
+    <article className="work-item" data-shots={images.length} style={{ '--shots': images.length }}>
+      <div className="work-copy">
+        {!stage && (
+          <Scrub className="work-shot">
+            <button onClick={() => setOpenIdx(0)} aria-label={`Enlarge: ${alts[0]}`}>
+              <img src={images[0]} alt={alts[0]} loading="lazy" />
+            </button>
+          </Scrub>
+        )}
+        <p className="work-kind">{kind}</p>
+        <h3>{title}</h3>
+        <p className="work-desc">{description}</p>
+        <p className="work-features">{features}</p>
+        <p className="work-tech">{tech.join(' · ')}</p>
+        <div className="work-thumbs">
+          {images.map((src, i) => (
+            <button key={src} data-shot={first + i} onClick={() => setOpenIdx(i)} aria-label={`Enlarge: ${alts[i]}`}>
+              <img src={src} alt="" loading="lazy" />
+            </button>
+          ))}
         </div>
-        <h3 className="card-title">{title}</h3>
-        <p className="card-desc">{description}</p>
-        {features && (
-          <p className="card-features"><span className="label">Features</span>{features}</p>
-        )}
-        {tech && (
-          <div className="card-tech">
-            {tech.map((t) => <span key={t} className="tech-tag">{t}</span>)}
-          </div>
-        )}
-        {images.length > 0 && (
-          <div className="card-images">
-            {images.map((src, i) => (
-              <button
-                key={src}
-                className="card-img-btn"
-                onClick={() => setOpenIdx(i)}
-                aria-label={`View screenshot ${i + 1} of ${title}`}
-              >
-                <img src={src} alt={alts[i] || `${title} screenshot ${i + 1}`} loading="lazy" />
-                <span className="img-zoom-icon"><Icon name="zoom" size={22} /></span>
-              </button>
-            ))}
-          </div>
-        )}
-        {href && internal && (
-          <a className="card-link" href={href}>
-            {linkLabel || 'Learn more'} <Icon name="arrow-right" size={16} />
-          </a>
-        )}
-        {href && !internal && (
-          <a className="card-link" href={href} target="_blank" rel="noopener noreferrer">
-            {linkLabel || 'View live project'} <Icon name="arrow-up-right" size={16} />
-          </a>
-        )}
-      </Tilt>
-
+        <a className="btn-outline" href={href} target="_blank" rel="noopener noreferrer">
+          View live project <Icon name="arrow-up-right" size={16} />
+        </a>
+      </div>
       {openIdx !== null && (
         <ImageModal images={images} alts={alts} index={openIdx} onChange={setOpenIdx} onClose={() => setOpenIdx(null)} />
       )}
-    </Reveal>
+    </article>
   );
 }
 
@@ -805,13 +655,13 @@ function HeroVisual({ use3D, ready }) {
         </>
       ) : (
         <div className="image-ring">
-          <img src="/abitch.jpg" alt="Andrew Mata" />
+          <img src="/andrew-mata.jpg" alt="Andrew Mata" />
         </div>
       )}
 
       {use3D ? (
         <div className="profile-chip">
-          <img src="/abitch.jpg" alt="" />
+          <img src="/andrew-mata.jpg" alt="" />
           <div>
             <strong>Andrew Mata</strong>
             <span>BSIT · Cum Laude</span>
@@ -843,6 +693,7 @@ export default function App() {
   const use3D = can3D && !robotFailed;
   const progressRef = useRef(null);
   const typed = useTypingEffect(ROLES);
+  const stage = useStage();
 
   /* scroll progress bar + navbar state */
   useEffect(() => {
@@ -893,7 +744,7 @@ export default function App() {
 
   const go = useCallback((id) => {
     setMenuOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById(id)?.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth' });
   }, []);
 
   /* "Request a quote" on a service: pre-select the project type, then jump to the form */
@@ -911,7 +762,7 @@ export default function App() {
     <div className="app">
       <a href="#services" className="skip-link">Skip to content</a>
       <div className="scroll-progress" ref={progressRef} aria-hidden="true" />
-      <Particles />
+      <DepthField />
 
       {/* 3D robot: one fixed layer for the whole page (hero spot -> corner companion) */}
       {use3D && (
@@ -955,9 +806,8 @@ export default function App() {
       <main>
         {/* ── HERO ── */}
         <Section id="hero" className="hero">
-          <div className="hero-bg-glow" aria-hidden="true" />
           <div className="hero-content">
-            <div className="hero-text">
+            <Leave className="hero-text"><div className="hero-text-in">
               <div className="hero-badge">
                 <span className="status-dot" aria-hidden="true" /> Available for new projects
               </div>
@@ -996,7 +846,7 @@ export default function App() {
                   </a>
                 )}
               </div>
-            </div>
+            </div></Leave>
 
             <div className="hero-image">
               <HeroVisual use3D={use3D} ready={robotReady} />
@@ -1010,64 +860,83 @@ export default function App() {
         {/* ── SERVICES ── */}
         <Section id="services" className="services">
           <SectionHeader
-            label="Services"
             title="How I Can Help"
             intro="Pick a starting point. Every project begins with a short chat about your goals, and you get a clear plan and estimate before any work starts."
           />
-          <div className="services-grid">
-            {SERVICES.map((sv, i) => (
-              <Reveal key={sv.title} delay={i * 100} className="slot">
-                <Tilt className="service-card" max={5}>
-                  <div className="service-icon"><Icon name={sv.icon} size={24} /></div>
-                  <h3>{sv.title}</h3>
-                  <p>{sv.text}</p>
-                  <ul className="service-features">
-                    {sv.features.map((f) => (
-                      <li key={f}><Icon name="check" size={15} />{f}</li>
-                    ))}
-                  </ul>
-                  <p className="service-best"><strong>Best for:</strong> {sv.bestFor}</p>
-                  <button className="service-cta" onClick={() => requestQuote(sv.interest)}>
-                    Request a quote <Icon name="arrow-right" size={16} />
-                  </button>
-                </Tilt>
-              </Reveal>
+          <ul className="service-list">
+            {SERVICES.map((sv) => (
+              <Scrub as="li" key={sv.title}>
+                <div className="service-row">
+                  <div className="service-name">
+                    <Icon name={sv.icon} size={30} />
+                    <h3>{sv.title}</h3>
+                  </div>
+                  <div className="service-text">
+                    <p>{sv.text}</p>
+                    <p className="service-best">Best for {sv.bestFor.charAt(0).toLowerCase() + sv.bestFor.slice(1)}</p>
+                  </div>
+                  <div className="service-side">
+                    <ul className="service-features">
+                      {sv.features.map((f) => (
+                        <li key={f}><Icon name="check" size={16} />{f}</li>
+                      ))}
+                    </ul>
+                    <button className="text-link" onClick={() => requestQuote(sv.interest)}>
+                      Request a quote <Icon name="arrow-right" size={16} />
+                    </button>
+                  </div>
+                </div>
+              </Scrub>
             ))}
-          </div>
+          </ul>
         </Section>
 
         {/* ── PROJECTS ── */}
         <Section id="projects" className="projects">
           <SectionHeader
-            label="Selected work"
             title="What I've Built"
             intro="Real, working products you can open and try."
           />
-          <div className="project-grid">
-            {PROJECTS.map((p, i) => (
-              <ProjectCard key={p.title} n={i + 1} delay={i * 120} {...p} />
-            ))}
+          <div className={`work ${stage ? 'has-stage' : ''}`}>
+            <div className="work-list">
+              {PROJECTS.map((p, i) => (
+                <Project key={p.title} {...p} first={FIRST_SHOT[i]} stage={stage} />
+              ))}
+            </div>
+            {stage && <Laptop shots={SHOTS} />}
+          </div>
+          <div className="iot">
+            <Board />
+            <div className="iot-copy">
+              <p className="work-kind">IoT / Embedded</p>
+              <h3>{IOT.title}</h3>
+              <p className="work-desc">{IOT.description}</p>
+              <p className="work-tech">{IOT.tech.join(' · ')}</p>
+              <button className="btn-outline" onClick={() => requestQuote('IoT / Arduino project')}>
+                Ask about an IoT build <Icon name="arrow-right" size={16} />
+              </button>
+            </div>
           </div>
         </Section>
 
         {/* ── CALL TO ACTION (right after the work, while it's fresh) ── */}
-        <Reveal className="cta-band">
-          <div className="cta-inner">
+        <div className="cta-band">
+          <Scrub className="cta-inner">
             <h2>Have a project in mind?</h2>
             <p>Let's talk about what you need. I reply within 24 hours.</p>
             <div className="cta-actions">
-              <button className="btn-primary" onClick={() => go('contact')}>
+              <button className="btn-light" onClick={() => go('contact')}>
                 Start a project <Icon name="arrow-right" size={16} />
               </button>
-              <a className="btn-outline" href={`mailto:${EMAIL}`}>Email me</a>
+              <a className="btn-ghost" href={`mailto:${EMAIL}`}>Email me</a>
             </div>
-          </div>
-        </Reveal>
+          </Scrub>
+        </div>
 
         {/* ── TESTIMONIALS (appears once you add some above) ── */}
         {TESTIMONIALS.length > 0 && (
           <Section id="testimonials" className="testimonials">
-            <SectionHeader label="Testimonials" title="What Clients Say" />
+            <SectionHeader title="What Clients Say" />
             <div className="testimonial-grid">
               {TESTIMONIALS.map((t, i) => (
                 <Reveal key={t.name} delay={i * 100} className="slot">
@@ -1084,31 +953,31 @@ export default function App() {
         {/* ── PROCESS ── */}
         <Section id="process" className="process">
           <SectionHeader
-            label="Process"
             title="How We'll Work Together"
             intro="A simple, transparent process from your first message to launch day."
           />
-          <div className="process-grid">
+          <Pass as="ol" className="process-list">
             {PROCESS.map((st, i) => (
-              <Reveal key={st.title} delay={i * 100} className="slot">
-                <Tilt className="process-step" max={4}>
-                  <div className="process-top">
-                    <span className="process-icon"><Icon name={st.icon} size={22} /></span>
-                    <span className="process-num">{String(i + 1).padStart(2, '0')}</span>
-                  </div>
-                  <h3>{st.title}</h3>
-                  <p>{st.text}</p>
-                </Tilt>
-              </Reveal>
+              <li key={st.title} style={{ '--i': i }}>
+                <span className="process-icon"><Icon name={st.icon} size={22} /></span>
+                <h3>{st.title}</h3>
+                <p>{st.text}</p>
+              </li>
             ))}
-          </div>
+          </Pass>
         </Section>
 
         {/* ── ABOUT ── */}
         <Section id="about" className="about">
-          <SectionHeader label="About" title="Who I Am" />
           <div className="about-grid">
+            <Pass className="portrait">
+              <div className="portrait-3d">
+                <div className="portrait-back" />
+                <img src="/andrew-mata.jpg" alt="Andrew Mata" width="900" height="1125" loading="lazy" />
+              </div>
+            </Pass>
             <div className="about-text">
+              <h2 className="section-title">Who I Am</h2>
               <p>
                 I'm a <strong>BSIT Cum Laude graduate</strong> who loves creating modern websites
                 with smooth and friendly UI/UX. I enjoy exploring APIs, building full-stack applications,
@@ -1125,40 +994,34 @@ export default function App() {
                   <span>Bachelor of Science in Information Technology</span>
                 </div>
               </div>
-            </div>
-            <div className="about-stats">
-              {STATS.map((st, i) => (
-                <Reveal key={st.label} delay={i * 100}>
-                  <Tilt className="stat-card" max={6}>
-                    <span className="stat-num"><Counter target={st.target} suffix={st.suffix} /></span>
-                    <span className="stat-label">{st.label}</span>
-                  </Tilt>
-                </Reveal>
-              ))}
+              <dl className="about-stats">
+                {STATS.map((st) => (
+                  <div key={st.label}>
+                    <dd><Counter target={st.target} suffix={st.suffix} /></dd>
+                    <dt>{st.label}</dt>
+                  </div>
+                ))}
+              </dl>
             </div>
           </div>
         </Section>
 
         {/* ── SKILLS ── */}
         <Section id="skills" className="skills">
-          <SectionHeader label="Skills" title="Tech Stack" />
+          <SectionHeader title="Tech Stack" />
           <div className="skills-groups">
-            {SKILL_GROUPS.map((g, i) => (
-              <Reveal key={g.title} delay={i * 120} className="slot">
-                <Tilt className="skill-group" max={4}>
-                  <h3>{g.title}</h3>
-                  <div className="skill-list">
-                    {g.skills.map((sk) => <span key={sk} className="skill-badge">{sk}</span>)}
-                  </div>
-                </Tilt>
-              </Reveal>
+            {SKILL_GROUPS.map((g) => (
+              <Scrub key={g.title} className="skill-group">
+                <h3>{g.title}</h3>
+                <ul>{g.skills.map((sk) => <li key={sk}>{sk}</li>)}</ul>
+              </Scrub>
             ))}
           </div>
         </Section>
 
         {/* ── FAQ ── */}
         <Section id="faq" className="faq">
-          <SectionHeader label="FAQ" title="Common Questions" />
+          <SectionHeader title="Common Questions" />
           <div className="faq-list">
             {FAQ.map((f) => (
               <details key={f.q} className="faq-item">
@@ -1175,7 +1038,6 @@ export default function App() {
         {/* ── CONTACT ── */}
         <Section id="contact" className="contact">
           <SectionHeader
-            label="Contact"
             title="Let's Work Together"
             intro="Tell me what you need and I'll reply within 24 hours with next steps. No obligation."
           />

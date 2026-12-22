@@ -32,7 +32,7 @@ const SIDE = { services: 'right', projects: 'left', testimonials: 'right', proce
 const TIPS = {
   hero: "Scroll on, I'll tag along!",
   services: 'Booking systems, web apps, UI/UX and IoT.',
-  projects: 'Open a card for the live demos.',
+  projects: 'Keep scrolling to flip through my work.',
   testimonials: 'Kind words from clients.',
   process: 'Simple steps, clear updates.',
   about: "That's Andrew: BSIT, Cum Laude.",
