@@ -250,7 +250,7 @@ section[id] { scroll-margin-top: 40px; }
 
 /* ── Process: the line fills as you scroll, each step rises as it is reached ── */
 .process-list {
-  --p: 1; --run: clamp(0, (var(--p) - 0.22) * 2.6, 1);
+  --p: 1; --run: clamp(0, (var(--p) - 0.12) * 3.6, 1);
   list-style: none; position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; perspective: 1000px;
 }
 .process-list::before, .process-list::after { content: ''; position: absolute; left: 0; right: 0; top: 27px; height: 2px; background: var(--border); }
