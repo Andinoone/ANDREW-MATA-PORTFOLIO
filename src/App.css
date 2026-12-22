@@ -162,31 +162,38 @@ section[id] { scroll-margin-top: 40px; }
 /* ── Work ── */
 .section.projects { padding-bottom: 5rem; }
 .work-item { padding-bottom: 4.5rem; }
-.work-kind { color: var(--accent); font-weight: 600; font-size: 0.95rem; margin-bottom: 0.5rem; }
+.work-kind { color: var(--tone, var(--accent)); font-weight: 600; font-size: 0.95rem; margin-bottom: 0.5rem; }
 .work-copy h3, .iot-copy h3 { font-size: clamp(1.7rem, 3.2vw, 2.3rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
 .work-desc { margin-top: 1rem; color: var(--text-muted); font-size: 1.05rem; max-width: 36rem; }
-.work-features { margin-top: 0.9rem; font-size: 0.98rem; font-weight: 500; max-width: 36rem; }
+.work-features { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: 0.35rem 1.1rem; margin-top: 1rem; list-style: none; font-size: 0.95rem; font-weight: 500; }
+.work-features li { display: flex; align-items: center; gap: 0.45rem; }
+.work-features svg { flex: none; color: var(--tone, var(--accent)); }
 .work-tech { margin-top: 0.7rem; font-size: 0.9rem; color: var(--text-dim); max-width: 36rem; }
-.work-shot { margin-bottom: 1.5rem; max-width: 760px; }
+.work-shot { position: relative; margin-bottom: 2.75rem; max-width: 760px; }
 .work-shot button, .work-thumbs button { display: block; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; cursor: zoom-in; }
 .work-shot button { width: 100%; }
+.work-shot .shot-phone { position: absolute; right: 4%; bottom: -1.5rem; width: 21%; border: 3px solid #05070f; border-radius: 14px; box-shadow: 0 0 0 1px #56618a, 0 14px 30px rgba(0,0,0,0.5); }
 .work-shot img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 0 0; }
+.work-shot .shot-phone img, .work-thumbs .thumb-phone img { aspect-ratio: 390 / 844; }
 .work-thumbs { display: flex; gap: 0.6rem; margin: 1.4rem 0 1.5rem; }
 .work-thumbs button { width: 84px; transition: border-color var(--transition), opacity var(--transition); }
 .work-thumbs img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 0 0; }
+.work-thumbs .thumb-phone { width: 25px; flex: none; border-radius: 6px; }
 .work-thumbs button:hover { border-color: var(--accent); }
 
 .has-stage { display: grid; grid-template-columns: 400px 1fr; gap: 3.5rem; }
 .has-stage .work-item { height: calc(60vh + var(--shots) * 34vh); padding: 0; }
+/* extra room so the first screenshot is still showing once the laptop is pinned (LEAD in Scenes.jsx) */
+.has-stage .work-item:first-child { height: calc(95vh + var(--shots) * 34vh); }
 .has-stage .work-copy { position: sticky; top: max(96px, calc(50vh - 250px)); padding-bottom: 3rem; }
 .has-stage .work-thumbs button { opacity: 0.5; }
 .has-stage .work-thumbs button.on, .has-stage .work-thumbs button:hover, .has-stage .work-thumbs button:focus-visible { opacity: 1; border-color: var(--accent); }
 
 /* The laptop. Built upright, hinge at the bottom of the lid. */
 .work-stage { --open: 1; pointer-events: none; }
-.work-pin { --turn: 0deg; position: sticky; top: 0; height: 100vh; display: flex; align-items: center; perspective: 1700px; perspective-origin: 20% 40%; }
+.work-pin { --turn: 0deg; --w: clamp(420px, 44vw, 680px); position: sticky; top: 0; height: 100vh; display: flex; align-items: center; perspective: 1700px; perspective-origin: 20% 40%; }
 .laptop {
-  --w: clamp(420px, 44vw, 680px); --h: calc(var(--w) * 0.6);
+  --h: calc(var(--w) * 0.6);
   position: relative; width: var(--w); height: var(--h); flex: none; transform-style: preserve-3d;
   transform:
     translate3d(calc(28px + (1 - var(--open)) * 60px), calc(var(--h) * -0.1 + (1 - var(--open)) * var(--h) * -0.3), calc((1 - var(--open)) * -260px))
@@ -218,6 +225,32 @@ section[id] { scroll-margin-top: 40px; }
   left: -8%; top: 100%; width: 116%; height: calc(var(--w) * 0.76); transform-origin: 50% 0;
   transform: translateY(16px) rotateX(90deg); background: radial-gradient(closest-side, rgba(0,0,0,0.75), transparent);
 }
+
+/* The phone stands in front of the laptop's right corner and rises once the lid is open. */
+.phone {
+  --pw: calc(var(--w) * 0.215);
+  position: absolute; right: 50px; top: calc(50% - var(--w) * 0.06); width: var(--pw); aspect-ratio: 390 / 844; transform-style: preserve-3d;
+  opacity: clamp(0, (var(--open) - 0.45) * 3, 1);
+  transform: translateY(calc((1 - var(--open)) * 220px)) rotateX(-4deg) rotateY(calc(-16deg - var(--turn) * 0.8));
+}
+.phone > * { position: absolute; inset: 0; border-radius: calc(var(--pw) * 0.13); }
+.phone-back { transform: translateZ(-9px); background: #6f7ba3; box-shadow: -10px 26px 44px rgba(0,0,0,0.6); }
+.phone-front { background: #05070f; padding: 4%; box-shadow: inset 0 0 0 1.5px #7e8ab5; }
+.phone-screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: calc(var(--pw) * 0.1); background: #0d1430; }
+.phone-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; will-change: transform; }
+
+/* each project lights the stage in its own colour */
+.work-glow { position: absolute; left: -10%; right: -14%; top: 12%; bottom: 8%; opacity: 0; background: radial-gradient(closest-side, var(--tone), transparent); }
+.work-glow { filter: opacity(0.36); }
+
+.work-bar { position: absolute; top: 84px; left: 28px; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.work-tabs { display: flex; gap: 0.25rem; pointer-events: auto; }
+.work-tabs button { padding: 0.45rem 0.8rem; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--text-muted); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: color var(--transition), border-color var(--transition); }
+.work-tabs button:hover { color: var(--text); }
+.work-tabs button[aria-current='true'] { color: var(--text); border-color: var(--tone); }
+.work-caption { display: grid; justify-items: end; font-size: 0.875rem; color: var(--text-muted); white-space: nowrap; }
+.work-caption span { grid-area: 1 / 1; opacity: 0; transition: opacity 0.25s; }
+.work-caption span.on { opacity: 1; }
 
 /* ── IoT: the board comes apart ── */
 .iot { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: center; padding-top: 4rem; }
@@ -316,7 +349,7 @@ section[id] { scroll-margin-top: 40px; }
 /* empty spot the 3D robot sits on while you are at the top of the page */
 .robot-anchor { position: absolute; inset: 0; pointer-events: none; }
 
-/* ── Page-wide robot layer (jumps out of the hero and follows you down the page) ── */
+/* ── Page-wide robot layer (leaves the hero and stays in the bottom-right corner) ── */
 .companion {
   position: fixed;
   inset: 0;
@@ -631,6 +664,7 @@ section[id] { scroll-margin-top: 40px; }
 
 @media (max-width: 560px) {
   .service-row { grid-template-columns: 1fr; gap: 1rem; padding: 2rem 0; }
+  .work-features { grid-template-columns: 1fr; }
   .service-name h3 { font-size: 1.35rem; }
   .process-list { grid-template-columns: 1fr; }
   .process-list li { display: grid; grid-template-columns: 56px 1fr; column-gap: 1.1rem; }

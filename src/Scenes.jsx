@@ -88,7 +88,16 @@ export function DepthField() {
 }
 
 /* ── The laptop: the lid opens as it arrives, then the screen pages through every screenshot ── */
-const opening = (el, vh) => clamp01((vh * 0.8 - el.getBoundingClientRect().top) / (vh * 0.75));
+const opening = (el, vh) => clamp01((vh * 0.8 - el.getBoundingClientRect().top) / (vh * 0.5));
+
+/* the first project is this much taller (in screen heights), see .work-item:first-child in App.css */
+const LEAD = 0.35;
+/* the part of a project's scroll that its screenshots share */
+const span = (item, vh) => {
+  const r = item.getBoundingClientRect();
+  const lead = item.previousElementSibling ? 0 : LEAD * vh;
+  return { top: r.top + lead, height: r.height - lead };
+};
 
 /* which screenshot is on screen, as a continuous number: each project owns a share of the scroll */
 const shotAt = (el, vh) => {
@@ -96,13 +105,18 @@ const shotAt = (el, vh) => {
   let before = 0;
   for (const item of list) {
     const n = Number(item.dataset.shots);
-    const r = item.getBoundingClientRect();
+    const r = span(item, vh);
     const q = (vh / 2 - r.top) / r.height;
     if (q < 1 || item === list[list.length - 1]) return Math.max(0, before + clamp01(q) * n - 0.5);
     before += n;
   }
   return 0;
 };
+function slide(img, offset) {
+  const d = Math.max(-1, Math.min(1, offset));
+  img.style.transform = `translate3d(0, ${(d > 0 ? d * 100 : d * 28).toFixed(2)}%, 0)`;
+  img.style.opacity = d <= -1 ? 0 : 1;
+}
 function showShot(el, raw) {
   const shots = el.querySelectorAll('.laptop-screen img');
   const max = shots.length - 1;
@@ -110,11 +124,12 @@ function showShot(el, raw) {
   /* rest on each screenshot, slide quickly between them */
   const base = Math.floor(f);
   const at = base + smooth((f - base - 0.34) / 0.32);
-  shots.forEach((img, i) => {
-    const d = Math.max(-1, Math.min(1, i - at));
-    img.style.transform = `translate3d(0, ${(d > 0 ? d * 100 : d * 28).toFixed(2)}%, 0)`;
-    img.style.opacity = d <= -1 ? 0 : 1;
-  });
+  shots.forEach((img, i) => slide(img, i - at));
+  /* the phone and the glow only move when the project changes */
+  const tabs = [...el.querySelectorAll('[data-first]')];
+  const project = tabs.reduce((n, t, i) => (i ? n + clamp01(at - Number(t.dataset.first) + 1) : n), 0);
+  el.querySelectorAll('.phone-screen img').forEach((img, i) => slide(img, i - project));
+  el.querySelectorAll('.work-glow').forEach((g, i) => { g.style.opacity = clamp01(1 - Math.abs(i - project)).toFixed(3); });
   el.style.setProperty('--turn', `${(Math.sin(f * 0.95) * 7).toFixed(2)}deg`);
   const active = String(Math.round(at));
   if (el.dataset.active !== active) {
@@ -122,19 +137,33 @@ function showShot(el, raw) {
     el.closest('.work').querySelectorAll('[data-shot]').forEach((b) => {
       b.classList.toggle('on', b.dataset.shot === active);
     });
+    el.querySelectorAll('[data-cap]').forEach((c) => c.classList.toggle('on', c.dataset.cap === active));
+    const current = Math.round(project);
+    tabs.forEach((t, i) => t.setAttribute('aria-current', i === current));
   }
 }
 const openLid = (el, p) => el.style.setProperty('--open', smooth(p).toFixed(4));
 
-export function Laptop({ shots }) {
+/* scroll to the middle of a project's first screenshot, where the reel is at rest */
+function goToProject(e, i) {
+  const item = e.currentTarget.closest('.work').querySelectorAll('.work-item')[i];
+  const r = span(item, window.innerHeight);
+  const top = window.scrollY + r.top + (r.height * 0.5) / Number(item.dataset.shots) - window.innerHeight / 2;
+  window.scrollTo({ top, behavior: 'smooth' });
+}
+
+/* The pinned stage: a laptop and a phone showing the same project, a glow in its colour,
+   and a bar that names the current screen and jumps between projects. */
+export function Showcase({ projects, firsts }) {
   const stage = useRef(null);
   const pin = useRef(null);
   useScrub(stage, opening, openLid);
   useScrub(pin, shotAt, showShot);
   return (
-    <div className="work-stage" ref={stage} aria-hidden="true">
+    <div className="work-stage" ref={stage}>
       <div className="work-pin" ref={pin}>
-        <div className="laptop">
+        {projects.map((p) => <div key={p.title} className="work-glow" style={{ '--tone': p.tone }} aria-hidden="true" />)}
+        <div className="laptop" aria-hidden="true">
           <div className="laptop-shadow" />
           <div className="laptop-base">
             <div className="laptop-keys" />
@@ -145,11 +174,32 @@ export function Laptop({ shots }) {
             <div className="laptop-back"><span>&lt;/&gt;</span></div>
             <div className="laptop-front">
               <div className="laptop-screen">
-                {shots.map((src) => <img key={src} src={src} alt="" decoding="async" />)}
+                {projects.flatMap((p) => p.images).map((src) => <img key={src} src={src} alt="" decoding="async" />)}
                 <div className="laptop-glare" />
               </div>
             </div>
           </div>
+        </div>
+        <div className="phone" aria-hidden="true">
+          <div className="phone-back" />
+          <div className="phone-front">
+            <div className="phone-screen">
+              {projects.map((p) => <img key={p.mobile} src={p.mobile} alt="" decoding="async" />)}
+              <div className="laptop-glare" />
+            </div>
+          </div>
+        </div>
+        <div className="work-bar">
+          <div className="work-tabs" role="group" aria-label="Jump to a project">
+            {projects.map((p, i) => (
+              <button key={p.title} data-first={firsts[i]} style={{ '--tone': p.tone }} onClick={(e) => goToProject(e, i)}>
+                {p.short}
+              </button>
+            ))}
+          </div>
+          <p className="work-caption" aria-hidden="true">
+            {projects.flatMap((p, i) => p.captions.map((c, j) => <span key={p.title + c} data-cap={firsts[i] + j}>{c}</span>))}
+          </p>
         </div>
       </div>
     </div>

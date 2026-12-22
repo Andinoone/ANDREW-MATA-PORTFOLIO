@@ -1,7 +1,7 @@
 import './App.css';
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Board, DepthField, Laptop, Leave, Pass, Scrub } from './Scenes';
+import { Board, DepthField, Showcase, Leave, Pass, Scrub } from './Scenes';
 import { prefersReduced, useStage } from './scroll';
 
 /* The 3D scene (three.js is heavy) is split into its own chunk and only loaded when needed.
@@ -97,10 +97,15 @@ const PROJECTS = [
     href: 'https://hotelbookingfront.onrender.com',
     description:
       'A full-stack hotel booking platform where users can search for hotels, view available rooms, and complete reservations online.',
-    features: 'Room booking, Admin dashboard, real-time availability',
+    features: ['Room booking', 'Admin dashboard', 'Real-time availability'],
     tech: ['HTML', 'CSS', 'JavaScript', 'Angular', 'Node.js', 'Express', 'MySQL', 'Tailwind CSS'],
     images: ['/hotel1.jpg', '/hotel2.jpg', '/hotel3.jpg', '/hotel4.jpg'],
     alts: ['Hotel booking: front desk dashboard', 'Hotel booking: admin analytics dashboard', 'Hotel booking: room availability step', 'Hotel booking: guest home page'],
+    captions: ['Front desk dashboard', 'Admin analytics', 'Room availability', 'Guest home page'],
+    mobile: '/phone-hotel.jpg',
+    mobileAlt: 'Hotel booking on a phone: premium rooms',
+    short: 'Hotel booking',
+    tone: '#74b8f2',
   },
   {
     kind: 'Full-stack web app',
@@ -108,10 +113,15 @@ const PROJECTS = [
     href: 'https://picklehub.firebaseapp.com/',
     description:
       'An online court booking system for a pickleball club. Players choose a date, court and time slot from a live availability grid and send a booking request, no account needed.',
-    features: 'Live availability grid, booking ID lookup & cancellation, admin confirmation',
+    features: ['Live availability grid', 'Booking lookup by ID', 'Easy cancellation', 'Admin confirmation'],
     tech: ['Next.js', 'Firebase'],
     images: ['/picklehub2.jpg', '/picklehub1.jpg'],
     alts: ['PickleHub court booking form and availability grid', 'PickleHub home page'],
+    captions: ['Court booking', 'Home page'],
+    mobile: '/phone-picklehub.jpg',
+    mobileAlt: 'PickleHub on a phone: court booking form',
+    short: 'PickleHub',
+    tone: '#c3ea5c',
   },
   {
     kind: 'Full-stack web app',
@@ -119,10 +129,15 @@ const PROJECTS = [
     href: 'https://bcflats.onrender.com',
     description:
       'A comprehensive dormitory management platform with multi-role dashboards for tenants, admins, accounting, and superadmins.',
-    features: 'Admin, Tenant, Accounting & Superadmin dashboards',
+    features: ['Admin dashboard', 'Tenant dashboard', 'Accounting dashboard', 'Superadmin dashboard'],
     tech: ['React', 'Node.js', 'Express', 'MySQL', 'Tailwind CSS'],
     images: ['/bcflats1.jpg', '/bcflats2.jpg'],
     alts: ['BCFlats dormitory home page', 'BCFlats about and amenities section'],
+    captions: ['Home page', 'About and amenities'],
+    mobile: '/phone-bcflats.jpg',
+    mobileAlt: 'BCFlats on a phone: about and amenities',
+    short: 'Dormitory',
+    tone: '#7adbe6',
   },
 ];
 
@@ -134,7 +149,6 @@ const IOT = {
 };
 
 /* where each project's first screenshot sits in the laptop's reel */
-const SHOTS = PROJECTS.flatMap((p) => p.images);
 const FIRST_SHOT = PROJECTS.map((_, i) => PROJECTS.slice(0, i).reduce((n, p) => n + p.images.length, 0));
 
 const PROCESS = [
@@ -491,23 +505,31 @@ function ImageModal({ images, alts = [], index, onClose, onChange }) {
 
 /* One project: its text scrolls normally while the pinned laptop shows its screenshots.
    Without room for the laptop (phones, reduced motion) the main screenshot sits above the text. */
-function Project({ title, kind, href, description, features, tech, images, alts, first, stage }) {
+function Project({ title, kind, href, description, features, tech, images, alts, mobile, mobileAlt, tone, first, stage }) {
   const [openIdx, setOpenIdx] = useState(null);
+  const phoneIdx = images.length; /* the phone view comes last in the pop-up */
 
   return (
-    <article className="work-item" data-shots={images.length} style={{ '--shots': images.length }}>
+    <article className="work-item" data-shots={images.length} style={{ '--shots': images.length, '--tone': tone }}>
       <div className="work-copy">
         {!stage && (
           <Scrub className="work-shot">
             <button onClick={() => setOpenIdx(0)} aria-label={`Enlarge: ${alts[0]}`}>
               <img src={images[0]} alt={alts[0]} loading="lazy" />
             </button>
+            <button className="shot-phone" onClick={() => setOpenIdx(phoneIdx)} aria-label={`Enlarge: ${mobileAlt}`}>
+              <img src={mobile} alt={mobileAlt} loading="lazy" />
+            </button>
           </Scrub>
         )}
         <p className="work-kind">{kind}</p>
         <h3>{title}</h3>
         <p className="work-desc">{description}</p>
-        <p className="work-features">{features}</p>
+        <ul className="work-features">
+          {features.map((f) => (
+            <li key={f}><Icon name="check" size={15} /> {f}</li>
+          ))}
+        </ul>
         <p className="work-tech">{tech.join(' · ')}</p>
         <div className="work-thumbs">
           {images.map((src, i) => (
@@ -515,13 +537,18 @@ function Project({ title, kind, href, description, features, tech, images, alts,
               <img src={src} alt="" loading="lazy" />
             </button>
           ))}
+          {stage && (
+            <button className="thumb-phone" onClick={() => setOpenIdx(phoneIdx)} aria-label={`Enlarge: ${mobileAlt}`}>
+              <img src={mobile} alt="" loading="lazy" />
+            </button>
+          )}
         </div>
         <a className="btn-outline" href={href} target="_blank" rel="noopener noreferrer">
           View live project <Icon name="arrow-up-right" size={16} />
         </a>
       </div>
       {openIdx !== null && (
-        <ImageModal images={images} alts={alts} index={openIdx} onChange={setOpenIdx} onClose={() => setOpenIdx(null)} />
+        <ImageModal images={[...images, mobile]} alts={[...alts, mobileAlt]} index={openIdx} onChange={setOpenIdx} onClose={() => setOpenIdx(null)} />
       )}
     </article>
   );
@@ -649,7 +676,7 @@ function HeroVisual({ use3D, ready }) {
 
       {use3D ? (
         <>
-          {/* empty spot the robot sits on; it jumps out of here when you scroll */}
+          {/* empty spot the robot sits on; it leaves here when you scroll */}
           <div className="robot-anchor" data-robot-anchor aria-hidden="true" />
           {!ready && <div className="stage-loading">Loading 3D…</div>}
         </>
@@ -903,7 +930,7 @@ export default function App() {
                 <Project key={p.title} {...p} first={FIRST_SHOT[i]} stage={stage} />
               ))}
             </div>
-            {stage && <Laptop shots={SHOTS} />}
+            {stage && <Showcase projects={PROJECTS} firsts={FIRST_SHOT} />}
           </div>
           <div className="iot">
             <Board />
