@@ -139,6 +139,22 @@ const PROJECTS = [
     short: 'Dormitory',
     tone: '#7adbe6',
   },
+  {
+    kind: 'Web app',
+    title: 'PHOTOGRID — Online Photobooth',
+    href: 'https://photobooth-gray-two.vercel.app/',
+    description:
+      'A photobooth that runs in the browser. Guests take 3 to 6 photos, pick a style, frame and message, then download the strip. A copy goes to the owner’s Google Drive.',
+    features: ['16 photo styles', '10 strip frames', 'Retake any photo', 'Google Drive saving'],
+    tech: ['React', 'Vite', 'Canvas', 'Google Apps Script'],
+    images: ['/photogrid1.jpg', '/photogrid2.jpg', '/photogrid3.jpg'],
+    alts: ['PHOTOGRID finished photo strip with frame choices', 'PHOTOGRID camera view with photo styles', 'PHOTOGRID start screen: choose how many photos'],
+    captions: ['Finished strip', 'Inside the booth', 'Start screen'],
+    mobile: '/phone-photogrid.jpg',
+    mobileAlt: 'PHOTOGRID on a phone: finished photo strip',
+    short: 'Photobooth',
+    tone: '#ff8f94',
+  },
 ];
 
 const IOT = {

@@ -251,6 +251,9 @@ section[id] { scroll-margin-top: 40px; }
 .work-caption { display: grid; justify-items: end; font-size: 0.875rem; color: var(--text-muted); white-space: nowrap; }
 .work-caption span { grid-area: 1 / 1; opacity: 0; transition: opacity 0.25s; }
 .work-caption span.on { opacity: 1; }
+/* four tabs leave no room for the caption on narrow windows */
+@media (max-width: 1200px) { .work-caption { display: none; } }
+@media (max-height: 700px) { .has-stage .work-thumbs { margin: 0.8rem 0; } .has-stage .work-desc { margin-top: 0.6rem; } .has-stage .work-features { margin-top: 0.7rem; } }
 
 /* ── IoT: the board comes apart ── */
 .iot { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: center; padding-top: 4rem; }
